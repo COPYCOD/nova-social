@@ -5,7 +5,7 @@ import sqlite3, os, hashlib, uuid, time, base64
 from functools import wraps
 from datetime import datetime
 
-app = Flask(__name__, static_folder='static')
+app = Flask(__name__, static_folder='.')
 app.secret_key = os.environ.get('SECRET_KEY', os.urandom(24).hex())
 CORS(app, supports_credentials=True)
 socketio = SocketIO(app, cors_allowed_origins="*", async_mode='threading')
@@ -497,14 +497,15 @@ def on_disconnect():
 # ── SERVE FRONTEND ───────────────────────────────────────────
 @app.route('/')
 def index():
-    return send_from_directory('static', 'index.html')
+    import os
+    base = os.path.dirname(os.path.abspath(__file__))
+    return send_from_directory(base, 'index.html')
 
 @app.route('/static/uploads/<filename>')
 def uploaded_file(filename):
     return send_from_directory(UPLOAD_FOLDER, filename)
 
 if __name__ == '__main__':
-    port = int(os.environ.get('PORT', 5000))
-    is_dev = os.environ.get('FLASK_ENV') == 'development'
-    print(f"🚀 Nova запущено → http://localhost:{port}")
-    socketio.run(app, host='0.0.0.0', port=port, debug=is_dev, allow_unsafe_werkzeug=True)
+    port = int(os.environ.get('PORT', 8080))
+    print(f"🚀 Nova запущено → http://0.0.0.0:{port}")
+    socketio.run(app, host='0.0.0.0', port=port, debug=False, allow_unsafe_werkzeug=True)
